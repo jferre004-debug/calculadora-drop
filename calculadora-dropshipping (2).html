@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Rentabilidad — CrazyEcom</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f0f; --surface: #181818; --surface2: #222222;
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0; --muted: #888; --hint: #555;
+    --green: #00e5a0; --green-dim: rgba(0,229,160,0.12);
+    --amber: #f5a623; --amber-dim: rgba(245,166,35,0.12);
+    --red: #ff5a5a; --red-dim: rgba(255,90,90,0.12);
+    --blue: #4da6ff;
+    --accent: #00e5a0;
+    --font: 'DM Sans', sans-serif; --mono: 'DM Mono', monospace;
+    --radius: 10px; --radius-lg: 16px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.6; min-height: 100vh; padding: 2rem 1rem 4rem; }
+  .page { max-width: 640px; margin: 0 auto; }
+
+  header { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); }
+  .logo { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .logo-text { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  h1 { font-size: 26px; font-weight: 400; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+
+
+  .section-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hint); margin-bottom: 12px; margin-top: 2rem; display: flex; align-items: center; gap: 8px; }
+  .section-label::after { content: ''; flex: 1; height: 0.5px; background: var(--border); }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--muted); }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap input { width: 100%; height: 40px; padding: 0 32px 0 12px; background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); color: var(--text); font-family: var(--mono); font-size: 14px; outline: none; transition: border-color 0.15s, background 0.15s; appearance: textfield; -moz-appearance: textfield; }
+  .input-wrap input::-webkit-inner-spin-button, .input-wrap input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .input-wrap input:focus { border-color: var(--border2); background: var(--surface2); }
+  .input-wrap .unit { position: absolute; right: 10px; font-family: var(--mono); font-size: 12px; color: var(--hint); pointer-events: none; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+  .kpi { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 16px; transition: border-color 0.2s; }
+  .kpi .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .kpi .kpi-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--text); line-height: 1; }
+  .kpi.positive { border-color: rgba(0,229,160,0.25); } .kpi.positive .kpi-val { color: var(--green); }
+  .kpi.negative { border-color: rgba(255,90,90,0.25); } .kpi.negative .kpi-val { color: var(--red); }
+  .kpi.warning  { border-color: rgba(245,166,35,0.25); } .kpi.warning  .kpi-val { color: var(--amber); }
+
+  .roas-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 10px; }
+  .roas-card .roas-title { font-size: 11px; font-family: var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hint); margin-bottom: 14px; }
+  .roas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .roas-item { display: flex; flex-direction: column; gap: 4px; }
+  .roas-item .ri-label { font-size: 11px; color: var(--muted); }
+  .roas-item .ri-val { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--text); }
+  .roas-item .ri-val.blue { color: var(--blue); }
+  .roas-bar-wrap { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .roas-bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .roas-bar-track { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .roas-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease, background 0.3s ease; }
+  .roas-bar-fill.ok { background: var(--green); }
+  .roas-bar-fill.danger { background: var(--red); }
+  .roas-interpretation { font-size: 11px; color: var(--hint); font-family: var(--mono); }
+
+  .breakdown-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .br-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .br-row:last-child { border-bottom: none; }
+  .br-row .br-l { color: var(--muted); }
+  .br-row .br-r { font-family: var(--mono); font-weight: 500; color: var(--text); }
+  .br-row.total { background: var(--surface2); padding: 14px 16px; }
+  .br-row.total .br-l { font-weight: 500; color: var(--text); font-size: 14px; }
+  .br-row.total .br-r { font-size: 16px; }
+  .br-row.total .br-r.positive { color: var(--green); }
+  .br-row.total .br-r.negative { color: var(--red); }
+
+  .verdict { margin-top: 14px; padding: 12px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .verdict.ok  { background: var(--green-dim); color: var(--green); }
+  .verdict.warn{ background: var(--amber-dim); color: var(--amber); }
+  .verdict.nok { background: var(--red-dim);   color: var(--red);   }
+  .verdict-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--hint); }
+  footer span { font-family: var(--mono); }
+
+  @media (max-width: 480px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .roas-grid { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <span class="logo-text">CrazyEcom · Tools</span>
+    </div>
+    <h1>Calculadora de <span>rentabilidad</span></h1>
+    <p class="subtitle">Dropshipping — coste real por pedido</p>
+  </header>
+
+
+  <div class="section-label">01 · Precio y coste</div>
+  <div class="field-grid">
+    <div class="field">
+      <label>Precio de venta</label>
+      <div class="input-wrap"><input type="number" id="price" value="39.99" step="0.01" min="0"><span class="unit">€</span></div>
+    </div>
+    <div class="field">
+      <label>Coste del producto (proveedor)</label>
+      <div class="input-wrap"><input type="number" id="cost" value="12.00" step="0.01" min="0"><span class="unit">€</span></div>
+    </div>
+    <div class="field">
+      <label>Coste de envío al cliente</label>
+      <div class="input-wrap"><input type="number" id="shipping" value="4.50" step="0.01" min="0"><span class="unit">€</span></div>
+    </div>
+  </div>
+
+  <div class="section-label">02 · Marketing y costes</div>
+  <div class="field-grid">
+    <div class="field">
+      <label>Coste por adquisición (CPA / CAC)</label>
+      <div class="input-wrap"><input type="number" id="cac" value="8.00" step="0.01" min="0"><span class="unit">€</span></div>
+    </div>
+    <div class="field">
+      <label>Pasarela de pago (%)</label>
+      <div class="input-wrap"><input type="number" id="paymentFee" value="2.1" step="0.1" min="0"><span class="unit">%</span></div>
+    </div>
+    <div class="field">
+      <label>Pasarela de pago (fijo por pedido)</label>
+      <div class="input-wrap"><input type="number" id="paymentFixed" value="0.30" step="0.01" min="0"><span class="unit">€</span></div>
+    </div>
+    <div class="field">
+      <label>Otros costes por pedido</label>
+      <div class="input-wrap"><input type="number" id="other" value="0" step="0.01" min="0"><span class="unit">€</span></div>
+    </div>
+  </div>
+
+  <div class="section-label">03 · ROAS breakeven</div>
+  <div class="roas-card">
+    <div class="roas-title">Análisis de ROAS</div>
+    <div class="roas-grid">
+      <div class="roas-item">
+        <span class="ri-label">ROAS actual (con tu CPA)</span>
+        <span class="ri-val" id="roas-actual">—</span>
+      </div>
+      <div class="roas-item">
+        <span class="ri-label">ROAS breakeven</span>
+        <span class="ri-val blue" id="roas-be">—</span>
+      </div>
+      <div class="roas-item">
+        <span class="ri-label">Margen sobre BE</span>
+        <span class="ri-val" id="roas-margin">—</span>
+      </div>
+    </div>
+    <div class="roas-bar-wrap">
+      <div class="roas-bar-labels">
+        <span>0x</span>
+        <span id="roas-bar-be-label">BE: —</span>
+        <span id="roas-bar-max-label">—</span>
+      </div>
+      <div class="roas-bar-track">
+        <div class="roas-bar-fill" id="roas-bar" style="width:0%"></div>
+      </div>
+      <div class="roas-interpretation" id="roas-interpretation">Introduce un CPA para calcular el ROAS.</div>
+    </div>
+  </div>
+
+  <div class="section-label">04 · Resultado</div>
+  <div class="kpi-row">
+    <div class="kpi" id="kpi-profit">
+      <div class="kpi-label">Beneficio neto por pedido</div>
+      <div class="kpi-val" id="res-profit">—</div>
+    </div>
+    <div class="kpi" id="kpi-margin">
+      <div class="kpi-label">Margen neto</div>
+      <div class="kpi-val" id="res-margin">—</div>
+    </div>
+  </div>
+
+  <div class="breakdown-card">
+    <div class="br-row"><span class="br-l">Precio de venta</span><span class="br-r" id="b-price">—</span></div>
+    <div class="br-row"><span class="br-l">− Coste producto</span><span class="br-r" id="b-cost">—</span></div>
+    <div class="br-row"><span class="br-l">− Envío</span><span class="br-r" id="b-shipping">—</span></div>
+    <div class="br-row"><span class="br-l">− Comisión pasarela (% + fijo)</span><span class="br-r" id="b-fees">—</span></div>
+    <div class="br-row"><span class="br-l">− Coste de adquisición (ads)</span><span class="br-r" id="b-cac">—</span></div>
+    <div class="br-row"><span class="br-l">− Otros costes</span><span class="br-r" id="b-other">—</span></div>
+    <div class="br-row total"><span class="br-l">Beneficio neto por pedido</span><span class="br-r" id="b-total">—</span></div>
+  </div>
+
+  <div id="verdict"></div>
+
+
+  <footer>
+    <span>crazyecom</span>
+    <span>actualización en tiempo real</span>
+  </footer>
+
+</div>
+
+<script>
+const ids = ['price','cost','shipping','cac','paymentFee','paymentFixed','other'];
+const fmt = n => n.toFixed(2) + ' €';
+const fmtPct = n => n.toFixed(1) + ' %';
+function setKpi(id, cls) { document.getElementById(id).className = 'kpi ' + (cls || ''); }
+
+function calc() {
+  const v = {};
+  ids.forEach(id => { v[id] = parseFloat(document.getElementById(id).value) || 0; });
+
+  const revenue     = v.price;
+  const shippingNet = v.shipping;
+  const paymentAmt  = v.price * (v.paymentFee / 100) + v.paymentFixed;
+  const totalFees   = paymentAmt;
+  const totalCosts  = v.cost + shippingNet + totalFees + v.cac + v.other;
+  const profit      = revenue - totalCosts;
+  const margin      = revenue > 0 ? (profit / revenue) * 100 : 0;
+
+  const nonAdsCosts   = v.cost + shippingNet + totalFees + v.other;
+  const breakEvenRoas = (v.price - nonAdsCosts) > 0 ? v.price / (v.price - nonAdsCosts) : null;
+  const roasActual    = v.cac > 0 ? v.price / v.cac : null;
+  const roasMarginPct = (roasActual !== null && breakEvenRoas !== null)
+    ? ((roasActual - breakEvenRoas) / breakEvenRoas) * 100 : null;
+
+  document.getElementById('b-price').textContent    = fmt(revenue);
+  document.getElementById('b-cost').textContent     = fmt(v.cost);
+  document.getElementById('b-shipping').textContent = fmt(Math.max(shippingNet, 0));
+  document.getElementById('b-fees').textContent     = fmt(totalFees);
+  document.getElementById('b-cac').textContent      = fmt(v.cac);
+  document.getElementById('b-other').textContent    = fmt(v.other);
+
+  const totalEl = document.getElementById('b-total');
+  totalEl.textContent = fmt(Math.abs(profit));
+  totalEl.className   = 'br-r ' + (profit > 0 ? 'positive' : profit < 0 ? 'negative' : '');
+
+  document.getElementById('res-profit').textContent = fmt(profit);
+  document.getElementById('res-margin').textContent = fmtPct(margin);
+  setKpi('kpi-profit', profit > 5 ? 'positive' : profit < 0 ? 'negative' : 'warning');
+  setKpi('kpi-margin', margin > 20 ? 'positive' : margin < 0 ? 'negative' : 'warning');
+
+  if (breakEvenRoas !== null) {
+    document.getElementById('roas-be').textContent = breakEvenRoas.toFixed(2) + 'x';
+
+    if (roasActual !== null) {
+      document.getElementById('roas-actual').textContent = roasActual.toFixed(2) + 'x';
+      const sign = roasMarginPct >= 0 ? '+' : '';
+      const rmEl = document.getElementById('roas-margin');
+      rmEl.textContent = sign + roasMarginPct.toFixed(1) + '%';
+      rmEl.style.color = roasMarginPct >= 0 ? '#00e5a0' : '#ff5a5a';
+      const maxBar  = Math.max(roasActual, breakEvenRoas) * 1.4;
+      const fillPct = Math.min((roasActual / maxBar) * 100, 100);
+      const barEl   = document.getElementById('roas-bar');
+      barEl.style.width = fillPct + '%';
+      barEl.className   = 'roas-bar-fill ' + (roasActual >= breakEvenRoas ? 'ok' : 'danger');
+      document.getElementById('roas-bar-be-label').textContent  = 'BE: ' + breakEvenRoas.toFixed(2) + 'x';
+      document.getElementById('roas-bar-max-label').textContent = maxBar.toFixed(1) + 'x';
+      document.getElementById('roas-interpretation').textContent = roasActual >= breakEvenRoas
+        ? 'Tu ROAS actual supera el breakeven. Cada € en ads te genera beneficio.'
+        : 'ROAS por debajo del breakeven. Necesitas ' + breakEvenRoas.toFixed(2) + 'x para no perder dinero en ads.';
+    } else {
+      document.getElementById('roas-actual').textContent = '—';
+      document.getElementById('roas-margin').textContent = '—';
+      document.getElementById('roas-margin').style.color = '';
+      const barEl = document.getElementById('roas-bar');
+      barEl.style.width = '0%';
+      barEl.className = 'roas-bar-fill';
+      document.getElementById('roas-bar-be-label').textContent  = 'BE: ' + breakEvenRoas.toFixed(2) + 'x';
+      document.getElementById('roas-bar-max-label').textContent = (breakEvenRoas * 1.4).toFixed(1) + 'x';
+      document.getElementById('roas-interpretation').textContent = 'Introduce un CPA para ver tu ROAS actual vs breakeven.';
+    }
+  } else {
+    ['roas-actual','roas-be','roas-margin'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('roas-bar').style.width = '0%';
+    document.getElementById('roas-interpretation').textContent = 'Los costes superan el precio de venta.';
+  }
+
+  const verdict = document.getElementById('verdict');
+  if (profit > 0 && margin >= 20)
+    verdict.innerHTML = '<div class="verdict ok"><div class="verdict-dot"></div>Rentable — margen saludable (&ge;20%)</div>';
+  else if (profit > 0)
+    verdict.innerHTML = '<div class="verdict warn"><div class="verdict-dot"></div>Ojo — beneficio positivo pero margen ajustado</div>';
+  else
+    verdict.innerHTML = '<div class="verdict nok"><div class="verdict-dot"></div>No rentable con estos números</div>';
+}
+
+ids.forEach(id => document.getElementById(id).addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>
